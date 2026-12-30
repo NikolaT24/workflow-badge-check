@@ -10,6 +10,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import check_badges as app
+from demo import replay
 
 
 HEAD = "a" * 40
@@ -59,6 +60,13 @@ class ReadmeTests(unittest.TestCase):
 
 
 class RunTests(unittest.TestCase):
+    def test_demo_distinguishes_a_skipped_build_from_a_queued_one(self):
+        steps = list(replay())
+        self.assertEqual([state for _, _, _, state in steps],
+                         ["verified", "stale", "pending", "verified"])
+        self.assertEqual([head == run_sha for _, head, run_sha, _ in steps],
+                         [True, False, True, True])
+
     def test_matching_success(self):
         self.assertEqual(app.assess(CI, HEAD, [run()]).state, "verified")
 

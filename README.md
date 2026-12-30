@@ -4,6 +4,10 @@
 
 **Which commit earned that green check?** A workflow can pass on Monday and skip Tuesday’s change because of a path filter. The badge still has a successful run to show. This action reads the badges in a Markdown file, looks up each branch head, and links it to the latest push run for that workflow.
 
+[See a real profile audit](https://github.com/NikolaT24/NikolaT24/actions/runs/52709418619) · [Run the offline demo in Codespaces](https://codespaces.new/NikolaT24/workflow-badge-check)
+
+Run `python3 demo.py` to see the same successful run turn stale when the branch moves. The demo passes synthetic runs through the Action’s own comparison function. It uses no token or network access. The Codespace runs the offline tests on creation.
+
 Here’s a sample report for three workflows on the same branch.
 
 | Workflow | Branch head | Latest push run | Result |
