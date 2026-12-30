@@ -1,0 +1,46 @@
+name: Workflow Badge Check
+description: Check README workflow badges against each branch's actual commit and link to the matching GitHub Actions runs.
+author: Nikola Topalov
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  readme:
+    description: Markdown file in the checked-out workspace.
+    default: README.md
+  branch:
+    description: Branch for badges without a branch filter. Defaults to each repository's default branch.
+    default: ''
+  mode:
+    description: Use strict to require every check to pass or report to publish results without enforcing them.
+    default: strict
+  token:
+    description: Optional read-only GitHub token for higher API limits. Public repositories only.
+    default: ''
+outputs:
+  total:
+    description: Number of distinct workflows and branches checked.
+    value: ${{ steps.check.outputs.total }}
+  verified:
+    description: Number of successful push runs on the sampled branch heads.
+    value: ${{ steps.check.outputs.verified }}
+  stale:
+    description: Number of workflows whose latest push run covers a different commit.
+    value: ${{ steps.check.outputs.stale }}
+  pending:
+    description: Number of unfinished push runs on the sampled branch heads.
+    value: ${{ steps.check.outputs.pending }}
+  all-verified:
+    description: True only when every result is verified.
+    value: ${{ steps.check.outputs.all-verified }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        BADGE_README: ${{ inputs.readme }}
+        BADGE_BRANCH: ${{ inputs.branch }}
+        BADGE_MODE: ${{ inputs.mode }}
+        BADGE_TOKEN: ${{ inputs.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/check_badges.py" --readme="$BADGE_README" --branch="$BADGE_BRANCH" --mode="$BADGE_MODE"
